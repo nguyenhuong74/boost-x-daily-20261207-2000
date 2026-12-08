@@ -70,6 +70,12 @@ for (const entry of posts) {
 try {
   mkdirSync(outputDir, { recursive: true });
   copyFileSync(sourcePath, targetPath);
+  // Read the written file back and confirm it is byte-for-byte identical
+  // to the source, so a partial or corrupted copy cannot pass silently.
+  const written = readFileSync(targetPath);
+  if (!written.equals(raw)) {
+    fail(`written file ${targetPath} differs from ${sourcePath}`);
+  }
 } catch (err) {
   fail(`could not write ${targetPath}: ${(err as Error).message}`);
 }
